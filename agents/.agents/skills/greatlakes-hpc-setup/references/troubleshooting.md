@@ -86,7 +86,7 @@ Host greatlakes
   HostName greatlakes.arc-ts.umich.edu
   User <uniqname>
   RemoteForward 2224 localhost:2224
-  LocalForward 8765 localhost:8765
+  LocalForward 8785 127.0.0.1:8785   # agent plots; add 8786-8789 for fallback ports
   ControlMaster auto
   ControlPath ~/.ssh/cm-%r@%h:%p
   ControlPersist 10m

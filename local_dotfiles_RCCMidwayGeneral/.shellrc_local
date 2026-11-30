@@ -38,7 +38,7 @@ alias srstudio='sinteractive --mem=8g --time=2:00:00 --cpus-per-task=4 --command
 # Load secret API keys (not tracked in dotfiles)
 [ -f ~/.secrets ] && source ~/.secrets
 
-# Auto-start agent plots HTTP server on 8775 (8765-8769 are reserved for the Great
+# Auto-start agent plots HTTP server on 8775 (8785-8789 are reserved for the Great
 # Lakes tunnel on the Mac). Login nodes are shared: other users may
 # hold 8775, so the server falls back up to 8779 and records the port it bound in
 # ~/.agent_plots_port. Only skip startup if *our* uid owns that port on this node.

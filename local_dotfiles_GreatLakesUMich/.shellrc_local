@@ -35,8 +35,9 @@ alias rstudio='update_display && rstudio'
 # Add your keys to ~/.secrets: export ANTHROPIC_API_KEY="sk-ant-..."
 [ -f ~/.secrets ] && source ~/.secrets
 
-# Auto-start agent plots HTTP server. Login nodes are shared: other users may
-# hold 8765, so the server falls back up to 8769 and records the port it bound in
+# Auto-start agent plots HTTP server on 8785 (8765-8769 are left free for other
+# uses on the Mac; 8775-8779 are Midway's). Login nodes are shared: other users may
+# hold 8785, so the server falls back up to 8789 and records the port it bound in
 # ~/.agent_plots_port. Only skip startup if *our* uid owns that port on this node.
 # Interactive shells only, so non-interactive ssh commands and Slurm job
 # shells on compute nodes don't spawn one.
@@ -46,7 +47,7 @@ if [[ $- == *i* ]]; then
     if [ -z "$_ap_port" ] || ! ss -tlne 2>/dev/null | grep -Eq ":$_ap_port[[:space:]].*uid:$(id -u)[[:space:]]"; then
         # Explicit miniconda python: this file is sourced before conda init, so bare
         # python3 is /usr/bin/python3 (3.6, no http.server.ThreadingHTTPServer).
-        nohup "$HOME/miniconda3/bin/python3" ~/.agents/skills/agent-plots/agent_plots_server.py --port 8765 --directory ~/agent_plots > ~/agent_plots/server.log 2>&1 &
+        nohup "$HOME/miniconda3/bin/python3" ~/.agents/skills/agent-plots/agent_plots_server.py --port 8785 --directory ~/agent_plots > ~/agent_plots/server.log 2>&1 &
     fi
     unset _ap_port
 fi
