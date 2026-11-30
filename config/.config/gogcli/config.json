@@ -1,0 +1,8 @@
+{
+  "keyring_backend": "file",
+  "account_aliases": {
+    "cornell": "bjf79@cornell.edu",
+    "personal": "bfair.kun@gmail.com",
+    "umich": "benfair@umich.edu"
+  }
+}

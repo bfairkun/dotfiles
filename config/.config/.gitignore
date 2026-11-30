@@ -6,6 +6,9 @@
 !fish/**
 !gh/
 !gh/**
+# gogcli: only config.json; client_secret*.json, lock, and download caches stay untracked
+!gogcli/
+!gogcli/config.json
 !navi/
 !navi/**
 !nnn/
