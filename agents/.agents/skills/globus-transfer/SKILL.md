@@ -37,7 +37,10 @@ Two entries share the name "UChicago RCC Midway3". `c493e978-…` is the GCS **e
 `globus endpoint search "UChicago RCC"` — the collection's owner column shows the endpoint's
 client ID.
 
-Midway3 exposes real absolute paths, so `/project/…` and `/project2/…` work directly.
+Both Midway collections expose real absolute paths, but each sees only its own cluster's
+storage: Midway3 (`2fde89c0-…`) reaches `/project/…` and returns 404 / `PATH_NOT_FOUND` for
+`/project2/…`, even though `/project2` is mounted on the Midway3 login node. Transfer `/project2/…`
+through the Midway2 collection (`af7bda53-…`), which needs its own data-access consent.
 
 **Prefer `umich#greatlakes` over the Turbo collection.** Great Lakes mounts Turbo at
 `/nfs/turbo/<volume>/`, and the standalone Turbo collection has been observed to reject
