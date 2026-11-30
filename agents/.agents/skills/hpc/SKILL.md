@@ -1,6 +1,6 @@
 ---
 name: hpc
-description: "RCC Midway HPC only. Provides context about RCC (UChicago) HPC cluster setup and how to submit Slurm jobs on Midway2/Midway3. Invoke when user asks about submitting jobs, partitions, sinteractive, sbatch, or running Snakemake on the cluster, or when launching long-running work that must report back on completion."
+description: "RCC Midway HPC, plus the Snakemake profile for UMich Great Lakes. Provides context about RCC (UChicago) HPC cluster setup and how to submit Slurm jobs on Midway2/Midway3, and which Snakemake profile to use on Midway or Great Lakes. Invoke when user asks about submitting jobs, partitions, sinteractive, sbatch, or running Snakemake on the cluster, or when launching long-running work that must report back on completion."
 argument-hint: [topic]
 ---
 
@@ -108,6 +108,7 @@ Snakemake profiles live in `~/.config/snakemake/`. Choose the right one based on
 |---------------------------|--------------------|-------------------|
 | midway3-login*.rcc.local  | `slurm_midway3`    | caslake           |
 | midway2-login*.rcc.local  | `slurm`            | broadwl           |
+| gl-login*.arc-ts.umich.edu | `slurm_greatlakes` | standard (account `hastingm0`) |
 
 ### Running Snakemake with the correct profile:
 
@@ -117,6 +118,9 @@ snakemake --profile slurm_midway3 [targets]
 
 # Midway2
 snakemake --profile slurm [targets]
+
+# Great Lakes (snakemake 7 env first on PATH: slurm-submit.py imports snakemake)
+conda activate agent_snakemake && snakemake --profile slurm_greatlakes [targets]
 ```
 
 **Always use these global profiles.** Projects no longer carry their own
@@ -126,6 +130,8 @@ stale `cluster-config.yaml` silently overrides partition/account (symptom: `part
 or `sbatch: Reason: Account is not specified`), and it lacks `shadow-prefix` and `conda-prefix`.
 `SNAKEMAKE_CONDA_PREFIX` (exported host-aware in `.zshenv`) keeps conda envs shared regardless —
 per-project `.snakemake/conda` copies once cost the lab ~800k files of its file quota.
+
+On Great Lakes, site policy allows at most one `squeue`/`sacct`/`scontrol` call per minute. `slurm_greatlakes/slurm-status.py` therefore answers every per-job status check from one cached `sacct` listing refreshed at most once a minute; do not swap in a per-job `sacct` script or lower `max-status-checks-per-second` instead (Snakemake 7 checks jobs one at a time, so a low rate stalls the run for tens of minutes).
 
 Note that snakemake swallows sbatch's stderr and reports only
 `Error submitting jobscript (exit code 1)`. To see the real reason, copy the `sbatch ...` command
