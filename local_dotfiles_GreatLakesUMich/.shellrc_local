@@ -44,7 +44,9 @@ if [[ $- == *i* ]]; then
     mkdir -p ~/agent_plots
     _ap_port=$(cat ~/.agent_plots_port 2>/dev/null)
     if [ -z "$_ap_port" ] || ! ss -tlne 2>/dev/null | grep -Eq ":$_ap_port[[:space:]].*uid:$(id -u)[[:space:]]"; then
-        nohup python3 ~/.agents/skills/agent-plots/agent_plots_server.py --port 8765 --directory ~/agent_plots > ~/agent_plots/server.log 2>&1 &
+        # Explicit miniconda python: this file is sourced before conda init, so bare
+        # python3 is /usr/bin/python3 (3.6, no http.server.ThreadingHTTPServer).
+        nohup "$HOME/miniconda3/bin/python3" ~/.agents/skills/agent-plots/agent_plots_server.py --port 8765 --directory ~/agent_plots > ~/agent_plots/server.log 2>&1 &
     fi
     unset _ap_port
 fi
@@ -67,3 +69,6 @@ function jk() {
     done < <(pgrep -u $UID -af 'ipykernel' 2>/dev/null)
     [[ $found -eq 0 ]] && echo "No running Jupyter kernels."
 }
+
+# Load secret API keys (not tracked in dotfiles); e.g. GOG_KEYRING_PASSWORD for gog
+[ -f ~/.secrets ] && source ~/.secrets
