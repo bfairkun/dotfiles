@@ -89,6 +89,18 @@ kill_tail() {
     TP=""
 }
 
+# One squeue call per minute at most, shared by every refresh (the border line redraws on each
+# tmux status-interval, typically 15 s). Great Lakes site policy forbids polling the scheduler
+# more often than once a minute. Prints "STATE JOBNAME" lines for the user's jobs.
+squeue_cached() {
+    local f="${TMPDIR:-/tmp}/watch_snakemake_squeue.$USER" now
+    now=$(date +%s)
+    if [ ! -e "$f" ] || [ $(( now - $(date -r "$f" +%s) )) -ge 60 ]; then
+        squeue -u "$USER" -h -o '%T %j' > "$f.$$" 2>/dev/null && mv -f "$f.$$" "$f"
+    fi
+    cat "$f" 2>/dev/null
+}
+
 # Cookiecutter projects run snakemake from code/, so look there too -- the pane is often
 # sitting at the project root.
 pick_log() {
@@ -144,9 +156,9 @@ if [ "$MODE" = line ]; then
     q=""
     if command -v squeue >/dev/null 2>&1; then
         if [ -n "$SLURM_RE" ]; then
-            q=$(squeue -u "$USER" -h -o '%T %j' 2>/dev/null | awk -v re="$SLURM_RE" '$2 ~ re {print $1}')
+            q=$(squeue_cached | awk -v re="$SLURM_RE" '$2 ~ re {print $1}')
         else
-            q=$(squeue -u "$USER" -h -o '%T' 2>/dev/null)
+            q=$(squeue_cached | awk '{print $1}')
         fi
     fi
     if [ -n "$q" ]; then
@@ -194,7 +206,7 @@ if [ "$MODE" = status ]; then
             # snakemake is just as often run with --cores on one machine.
             line=""
             if command -v squeue >/dev/null 2>&1; then
-                q=$(squeue -u "$USER" -h -o '%T' 2>/dev/null)
+                q=$(squeue_cached | awk '{print $1}')
                 if [ -n "$q" ]; then
                     line=$(printf 'slurm: R %s  PD %s  other %s  tot %s' \
                         "$(echo "$q"|grep -c RUNNING)" "$(echo "$q"|grep -c PENDING)" \
