@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Read files from a Mac folder shared with `share_files` (Mac .zshrc_local).
+# Path: Mac python http.server :8795 <- ssh RemoteForward to ~/.ssh/macfiles-<host>.sock
+#
+#   macfiles                 list the shared folder (or: macfiles ls [subdir/])
+#   macfiles get NAME [OUT]  download NAME to OUT (default ./basename)
+#   macfiles cat NAME        write NAME to stdout
+#   macfiles sock            print the socket in use
+set -euo pipefail
+
+# Prefer this node's socket; the Mac names it by HostName (e.g. midway3-login4.rcc.uchicago.edu).
+find_sock() {
+    local s short
+    short=$(hostname -s)
+    for s in ~/.ssh/macfiles-"$short".*.sock ~/.ssh/macfiles-"$short".sock ~/.ssh/macfiles-*.sock; do
+        [ -S "$s" ] || continue
+        curl -s -o /dev/null --max-time 3 --unix-socket "$s" http://mac/ && { echo "$s"; return 0; }
+    done
+    echo "macfiles: no live socket on $(hostname -s). On the Mac: run share_files, and reconnect ssh" >&2
+    echo "  (ssh -O exit <host>) if the master predates the RemoteForward line." >&2
+    return 1
+}
+
+urlpath() { python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1]))' "$1"; }
+
+sock=$(find_sock)
+cmd=${1:-ls}
+case "$cmd" in
+    ls)
+        curl -sf --unix-socket "$sock" "http://mac/$(urlpath "${2:-}")" |
+            python3 -c 'import sys, re, urllib.parse, html
+for h in re.findall(r"<a href=\"([^\"]+)\"", sys.stdin.read()):
+    print(urllib.parse.unquote(html.unescape(h)))' ;;
+    get)
+        [ $# -ge 2 ] || { echo "usage: macfiles get NAME [OUT]" >&2; exit 2; }
+        out=${3:-$(basename "$2")}
+        curl -sf --unix-socket "$sock" -o "$out" "http://mac/$(urlpath "$2")" && echo "$out" ;;
+    cat)
+        [ $# -ge 2 ] || { echo "usage: macfiles cat NAME" >&2; exit 2; }
+        curl -sf --unix-socket "$sock" "http://mac/$(urlpath "$2")" ;;
+    sock) echo "$sock" ;;
+    *) sed -n '2,9p' "$0" >&2; exit 2 ;;
+esac
