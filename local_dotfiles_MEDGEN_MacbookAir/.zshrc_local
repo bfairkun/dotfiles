@@ -35,6 +35,12 @@ tun() { ssh -fN "$1"; }
 share_files() {
     local dir="${1:-$HOME/Downloads}" port=8795 ctl rhome rhost sock
     local -a fwds
+    # One share at a time: a second instance's cleanup would tear down the first's forwards.
+    if nc -z 127.0.0.1 "$port" 2>/dev/null; then
+        echo "share_files: port $port busy (already sharing?); Ctrl-C that one first" >&2
+        return 1
+    fi
+    [[ -d $dir ]] || { echo "share_files: no such directory: $dir" >&2; return 1; }
     for ctl in ~/.ssh/control-*(N=); do
         ssh -S "$ctl" -O check x 2>/dev/null || continue
         rhome=$(ssh -S "$ctl" x 'echo $HOME' 2>/dev/null | tail -1) || continue
