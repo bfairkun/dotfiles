@@ -40,6 +40,9 @@ share_files() {
         rhome=$(ssh -S "$ctl" x 'echo $HOME' 2>/dev/null | tail -1) || continue
         rhost=${${ctl##*@}%:*}
         sock="$rhome/.ssh/macfiles-$rhost.sock"
+        # Cancel first: the master answers OK without contacting the server for a
+        # forward already on its list (left by an unclean exit), even a dead one.
+        ssh -S "$ctl" -O cancel -R "$sock:127.0.0.1:$port" x 2>/dev/null
         if ssh -S "$ctl" x "rm -f '$sock'" &&
            ssh -S "$ctl" -O forward -R "$sock:127.0.0.1:$port" x 2>/dev/null; then
             fwds+=("$ctl|$sock"); echo "share_files: forwarding to $rhost"
