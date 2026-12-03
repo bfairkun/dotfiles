@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Read files from a Mac folder shared with `share_files` (Mac .zshrc_local).
-# Path: Mac python http.server :8795 <- ssh RemoteForward to ~/.ssh/macfiles-<host>.sock
+# Path: Mac python http.server :8795 <- forward share_files adds to ~/.ssh/macfiles-<host>.sock
 #
 #   macfiles                 list the shared folder (or: macfiles ls [subdir/])
 #   macfiles get NAME [OUT]  download NAME to OUT (default ./basename)
@@ -16,8 +16,8 @@ find_sock() {
         [ -S "$s" ] || continue
         curl -s -o /dev/null --max-time 3 --unix-socket "$s" http://mac/ && { echo "$s"; return 0; }
     done
-    echo "macfiles: no live socket on $(hostname -s). On the Mac: run share_files, and reconnect ssh" >&2
-    echo "  (ssh -O exit <host>) if the master predates the RemoteForward line." >&2
+    echo "macfiles: no live socket on $(hostname -s). On the Mac, run share_files (after" >&2
+    echo "  connecting to this node; it forwards only through ssh masters open at start)." >&2
     return 1
 }
 

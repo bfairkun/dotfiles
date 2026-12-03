@@ -24,6 +24,36 @@ export PATH="$HOME/.local/bin:$PATH"
 tun() { ssh -fN "$1"; }
 
 # Let cluster agents read a Mac folder (default ~/Downloads) while this runs; Ctrl-C
-# stops it. Read-only. Reaches the cluster via the macfiles RemoteForward socket in
-# ~/.ssh/config; agents there use `macfiles`. 8795 sits outside the agent-plots ranges.
-share_files() { python3 -m http.server --bind 127.0.0.1 8795 --directory "${1:-$HOME/Downloads}"; }
+# stops it. Read-only; agents on the cluster use `macfiles`. Through every live ssh
+# master (~/.ssh/control-*), forwards <remote $HOME>/.ssh/macfiles-<HostName>.sock to
+# 127.0.0.1:8795 (outside the agent-plots port ranges). Why not RemoteForward in
+# ~/.ssh/config:
+#  - Unix socket, not TCP port: any user on a shared login node can reach a TCP forward.
+#  - Added here, not in config: the cluster sshd never removes a dead socket file and
+#    won't bind over one (server-side StreamLocalBindUnlink is off), so a static
+#    forward fails silently after the first disconnect. We rm it first via the master.
+share_files() {
+    local dir="${1:-$HOME/Downloads}" port=8795 ctl rhome rhost sock
+    local -a fwds
+    for ctl in ~/.ssh/control-*(N=); do
+        ssh -S "$ctl" -O check x 2>/dev/null || continue
+        rhome=$(ssh -S "$ctl" x 'echo $HOME' 2>/dev/null | tail -1) || continue
+        rhost=${${ctl##*@}%:*}
+        sock="$rhome/.ssh/macfiles-$rhost.sock"
+        if ssh -S "$ctl" x "rm -f '$sock'" &&
+           ssh -S "$ctl" -O forward -R "$sock:127.0.0.1:$port" x 2>/dev/null; then
+            fwds+=("$ctl|$sock"); echo "share_files: forwarding to $rhost"
+        else
+            echo "share_files: forward to $rhost failed" >&2
+        fi
+    done
+    (( ${#fwds} )) || echo "share_files: no live ssh master; connect to a cluster first" >&2
+    {
+        python3 -m http.server --bind 127.0.0.1 "$port" --directory "$dir"
+    } always {
+        for f in $fwds; do
+            ssh -S "${f%%|*}" -O cancel -R "${f#*|}:127.0.0.1:$port" x 2>/dev/null
+            ssh -S "${f%%|*}" x "rm -f '${f#*|}'" 2>/dev/null
+        done
+    }
+}
