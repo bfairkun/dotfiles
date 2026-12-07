@@ -1,0 +1,10 @@
+# Included by ~/.gitconfig. Overrides the hardcoded /home/bjf79 excludesfile path.
+[core]
+	excludesfile = ~/.gitignore_global
+# GitHub auth via gh (installed to ~/.local/bin; `gh auth login` done 2026-12-07)
+[credential "https://github.com"]
+	helper =
+	helper = !$HOME/.local/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !$HOME/.local/bin/gh auth git-credential

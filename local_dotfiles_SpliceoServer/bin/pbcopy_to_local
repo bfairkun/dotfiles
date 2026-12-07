@@ -1,0 +1,5 @@
+#!/bin/sh
+# Pipe stdin to the Mac's pbcopy over the SSH reverse tunnel (port 2224).
+# spliceov1 has OpenBSD netcat (Debian): -N closes the socket at stdin EOF,
+# -w 1 bounds the connect when no tunnel is up.
+cat | nc -N -w 1 127.0.0.1 2224

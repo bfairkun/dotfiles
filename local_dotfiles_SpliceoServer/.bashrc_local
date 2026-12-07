@@ -1,0 +1,8 @@
+# .bashrc_local for the Spliceo server
+# Sourced by ~/.bashrc (interactive bash).
+
+# Ubuntu's system bashrc (the general .bashrc only checks /etc/bashrc).
+[ -f /etc/bash.bashrc ] && . /etc/bash.bashrc
+
+# Secret API keys — not tracked in dotfiles.
+[ -f ~/.secrets ] && source ~/.secrets

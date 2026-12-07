@@ -82,6 +82,7 @@ application directory, follow [unfolding](references/unfolding.md).
 | `local_dotfiles_MyMacbookAir/` | Personal MacBook Air — shell locals, SSH config, LaunchAgents, and `.agents/AGENTS.local.md` |
 | `local_dotfiles_MEDGEN_MacbookAir/` | MEDGEN (work) MacBook Air — same shape as MyMacbookAir |
 | `local_dotfiles_HPStream/` | HP Stream laptop (Linux, i3wm) |
+| `local_dotfiles_SpliceoServer/` | Spliceo web server (UMich MiServer VM, Ubuntu) — shell locals, `.gitconfig_local`, and `.agents/AGENTS.local.md`. Stow it **before** `agents` and `bin` so `~/.agents` and `~/bin` are real dirs |
 
 One package per physical machine. `RCCMidway3` holds only genuinely Midway3-only files; everything shared by both nodes stays in `RCCMidwayGeneral`. Per-machine agent facts go in each package's `.agents/AGENTS.local.md`; the RCC Midway file in `RCCMidwayGeneral` serves both login nodes.
 

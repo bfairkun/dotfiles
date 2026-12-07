@@ -1,0 +1,19 @@
+# .profile_local for the Spliceo server (spliceov1.miserver.it.umich.edu)
+# Sourced by ~/.profile in login shells.
+#
+# SPLICEO SERVER QUIRKS:
+#   - UMich MiServer VM, Ubuntu 22.04. sudo needs password; not in docker group.
+#   - Production Spliceo app already runs here (nginx :80 in Docker, root-owned
+#     /opt/spliceo and /srv/spliceo).
+#   - Login shell is bash; zsh is NOT installed. System tmux 3.2a, vim present.
+#   - No conda/micromamba installed yet.
+
+echo "Running  ${0}..." >&2
+
+export TZ='America/Detroit'
+export PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+
+# ~/.bash_profile doesn't source ~/.bashrc, so do it here for interactive bash.
+if [ -n "$BASH_VERSION" ] && [[ $- == *i* ]] && [ -f ~/.bashrc ]; then
+    source ~/.bashrc
+fi
